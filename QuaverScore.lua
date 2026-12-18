@@ -4,7 +4,7 @@
  / / / / / / / __ `/ | / / _ \/ ___/\__ \/ ___/ __ \/ ___/ _ \
 / /_/ / /_/ / /_/ /| |/ /  __/ /   ___/ / /__/ /_/ / /  /  __/
 \___\_\__,_/\__,_/ |___/\___/_/   /____/\___/\____/_/   \___/.lua
-Make this took so long
+Smail update right?
 ]]--
 
 ---- var ----
@@ -16,7 +16,7 @@ local Good = 0
 local Okay = 0
 local Miss = 0
 local Total = 0
-local CURRENT_VERSION = "0.0.2 BETA"
+local CURRENT_VERSION = "0.0.3 BETA"
 local VERSION_URL = "https://raw.githubusercontent.com/vinh-not-real/Psych-Custom-Scoring/refs/heads/main/version-Quaver.txt"
 ---- function ----
 
@@ -29,8 +29,8 @@ function onCreate()
 end
 
 function checkVersion()
-    addHaxeLibrary('Http', 'sys')
     runHaxeCode([[
+		import sys.Http
         var http = new Http("]] .. VERSION_URL .. [[");
         http.onData = function(data:String) {
             var onlineVersion = StringTools.trim(data.split("\n")[0]);
