@@ -4,7 +4,7 @@
  / / / / / / / __ `/ | / / _ \/ ___/\__ \/ ___/ __ \/ ___/ _ \
 / /_/ / /_/ / /_/ /| |/ /  __/ /   ___/ / /__/ /_/ / /  /  __/
 \___\_\__,_/\__,_/ |___/\___/_/   /____/\___/\____/_/   \___/.lua
-Smail update right?
+Optimized
 ]]--
 
 ---- var ----
@@ -16,7 +16,7 @@ local Good = 0
 local Okay = 0
 local Miss = 0
 local Total = 0
-local CURRENT_VERSION = "0.0.3 BETA"
+local CURRENT_VERSION = "0.0.4 BETA"
 local VERSION_URL = "https://raw.githubusercontent.com/vinh-not-real/Psych-Custom-Scoring/refs/heads/main/version-Quaver.txt"
 ---- function ----
 
@@ -29,8 +29,9 @@ function onCreate()
 end
 
 function checkVersion()
+	addHaxeLibrary('Http', 'sys')
     runHaxeCode([[
-		import sys.Http
+		import sys.Http;
         var http = new Http("]] .. VERSION_URL .. [[");
         http.onData = function(data:String) {
             var onlineVersion = StringTools.trim(data.split("\n")[0]);
@@ -49,7 +50,7 @@ function checkVersion()
     ]])
 end
 
-function onUpdate(elapsed)
+function onStartCountdown()
     if getVar("hasNewVersion") == true then
         local onlineVer = getVar("onlineVersion") or "?"
         debugPrint("Script outdated! Current: " .. CURRENT_VERSION .. " | Latest: " .. onlineVer)
@@ -88,6 +89,7 @@ function goodNoteHit(id, noteData, noteType, isSustainNote)
       Total = Total + 1
       addMisses(1)
     end
+    setScore(1000000 * ((100 * Mavious + 98.25 * Perfect + 65 * Great + 25 * Good + (-100) * Okay + (-50) * Miss)/(100 * Total)))
 end
 
 function noteMiss()
@@ -96,11 +98,6 @@ function noteMiss()
 end
 
 function onRecalculateRating()
-  setScore(1000000 * ((100 * Mavious + 98.25 * Perfect + 65 * Great + 25 * Good + (-100) * Okay + (-50) * Miss)/(100 * Total)))
-  return Function_Stop
-end
-
-function onUpdateScore()
     local RatingPercent = ((100 * Mavious + 98.25 * Perfect + 65 * Great + 25 * Good + (-100) * Okay + (-50) * Miss)/(100 * Total))
     setRatingPercent(RatingPercent)
     if totalPlayed == 0 then setRatingName('?') return end
@@ -119,7 +116,7 @@ function onUpdateScore()
     else
       setRatingName('F')
     end
-    updateScoreText()
+  return Function_Stop
 end
 
 function onKeyRelease(key)
@@ -147,5 +144,6 @@ function onKeyRelease(key)
           Total = Total + 1
           addMisses(1)
         end
+    setScore(1000000 * ((100 * Mavious + 98.25 * Perfect + 65 * Great + 25 * Good + (-100) * Okay + (-50) * Miss)/(100 * Total)))
     end
 end
