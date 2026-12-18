@@ -4,7 +4,7 @@
  / / / /\__ \/ / / / / ___/ ___/ __ \/ ___/ _ \   | | / / /
 / /_/ /___/ / /_/ /_(__  ) /__/ /_/ / /  /  __/   | |/ / /
 \____//____/\____(_)____/\___/\____/_/   \___/    |___/_/.lua
-JUDGMENT
+JUDGMENT -- i'm so softcoded
 ]]--
 
 -- var
@@ -12,7 +12,7 @@ local SickAll = true
 local score = 0
 local Hited = 1
 local ItSustain = false
-local CURRENT_VERSION = "0.2.2"
+local CURRENT_VERSION = "0.2.3"
 local VERSION_URL = "https://raw.githubusercontent.com/vinh-not-real/Psych-Custom-Scoring/refs/heads/main/version-osuv1.txt"
 -- function
 
@@ -25,8 +25,8 @@ function onCreate()
 end
 
 function checkVersion()
-    addHaxeLibrary('Http', 'sys')
     runHaxeCode([[
+		import sys.Http
         var http = new Http("]] .. VERSION_URL .. [[");
         http.onData = function(data:String) {
             var onlineVersion = StringTools.trim(data.split("\n")[0]);
