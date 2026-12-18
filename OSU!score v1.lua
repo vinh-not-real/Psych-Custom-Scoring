@@ -4,15 +4,14 @@
  / / / /\__ \/ / / / / ___/ ___/ __ \/ ___/ _ \   | | / / /
 / /_/ /___/ / /_/ /_(__  ) /__/ /_/ / /  /  __/   | |/ / /
 \____//____/\____(_)____/\___/\____/_/   \___/    |___/_/.lua
-JUDGMENT -- i'm so softcoded
+OPTIMIZED -- I'm finaly fix that
 ]]--
 
 -- var
 local SickAll = true
 local score = 0
-local Hited = 1
-local ItSustain = false
-local CURRENT_VERSION = "0.2.3"
+local Hited = 0
+local CURRENT_VERSION = "0.2.4"
 local VERSION_URL = "https://raw.githubusercontent.com/vinh-not-real/Psych-Custom-Scoring/refs/heads/main/version-osuv1.txt"
 -- function
 
@@ -21,12 +20,13 @@ function onCreate()
 	setProperty("showComboNum", false)
 	setProperty("showRating", false)
     checkVersion()
-    CreateJudgmentText()
+    --CreateJudgmentText()
 end
 
 function checkVersion()
+	addHaxeLibrary('Http', 'sys')
     runHaxeCode([[
-		import sys.Http
+		import sys.Http;
         var http = new Http("]] .. VERSION_URL .. [[");
         http.onData = function(data:String) {
             var onlineVersion = StringTools.trim(data.split("\n")[0]);
@@ -45,7 +45,7 @@ function checkVersion()
     ]])
 end
 
-function onUpdate(elapsed)
+function onStartCountdown()
     if getVar("hasNewVersion") == true then
         local onlineVer = getVar("onlineVersion") or "?"
         debugPrint("Script outdated! Current: " .. CURRENT_VERSION .. " | Latest: " .. onlineVer)
@@ -53,11 +53,11 @@ function onUpdate(elapsed)
         setVar("hasNewVersion", false)
     end
 end
-
+--[[
 local function CreateJudgmentText()
     makeLuaText()
 end
-
+]]
 function goodNoteHit(id, noteData, noteType, isSustainNote)
   if isSustainNote then
     ItSustain = true
@@ -68,8 +68,7 @@ function goodNoteHit(id, noteData, noteType, isSustainNote)
   end
 
   local Time = getPropertyFromGroup('notes', id, 'strumTime')
-  local CurrentTime = getSongPosition()
-  local HitTime = math.abs(CurrentTime - Time)
+  local HitTime = math.abs(getSongPosition() - Time)
   if HitTime < 45 then
     score = score + (350 * (1 + combo/25))
     Hited = Hited + 1
@@ -86,34 +85,26 @@ function goodNoteHit(id, noteData, noteType, isSustainNote)
     Hited = Hited + 0.5
     SickAll = false
   end
+	setScore(score)
 end
-
-
 function onRecalculateRating()
-    setScore(score)
-    return Function_Stop
-end
-
-function onUpdateScore()
     local RatingPercent = (Hited / totalPlayed)
     setRatingPercent(RatingPercent)
-    if totalPlayed == 0 then setRatingName('?') return end
+	local rattingName = '?'
+    if totalPlayed == 0 then return end
     if RatingPercent == 1 then
-      if SickAll then
-        setRatingName('SS+')
-      else
-        setRatingName('SS')
-      end
+      rattingName = SickAll and 'SS+' or 'SS'
     elseif RatingPercent >= 0.95 then
-      setRatingName('S')
+      rattingName = 's'
     elseif RatingPercent >= 0.9 then
-      setRatingName('A')
+      rattingName = 'A'
     elseif RatingPercent >= 0.8 then
-      setRatingName('B')
+      rattingName = 'B'
     elseif RatingPercent >= 0.75 then
-      setRatingName('C')
+      rattingName = 'C'
     else
-      setRatingName('D')
+      rattingName = 'D'
     end
-    updateScoreText()
+	setRatingName(rattingName)
+    return Function_Stop
 end
