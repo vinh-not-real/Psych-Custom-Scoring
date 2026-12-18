@@ -4,6 +4,7 @@
  / / / /\__ \/ / / / / __ `__ \/ __ `/ __ \/ / __ `/  | | / / /
 / /_/ /___/ / /_/ /_/ / / / / / /_/ / / / / / /_/ /   | |/ / /
 \____//____/\____(_)_/ /_/ /_/\__,_/_/ /_/_/\__,_/    |___/_/.lua
+bro, i'm forgor that sustain holdEnd is still sustain
 ]]--
 
 ---- var ----
@@ -18,7 +19,7 @@ local Shit = 0
 local Total = 0
 local score = 0
 local ScoreMul = 1
-local CURRENT_VERSION = "0.1.4"
+local CURRENT_VERSION = "0.1.5"
 local VERSION_URL = "https://raw.githubusercontent.com/vinh-not-real/Psych-Custom-Scoring/refs/heads/main/version-mania.txt"
 ---- function ----
 
@@ -30,6 +31,7 @@ end
 function checkVersion()
     addHaxeLibrary('Http', 'sys')
     runHaxeCode([[
+		import sys.Http
         var http = new Http("]] .. VERSION_URL .. [[");
         http.onData = function(data:String) {
             var onlineVersion = StringTools.trim(data.split("\n")[0]);
@@ -62,10 +64,10 @@ function onCreatePost()
   setProperty("showComboNum", false)
   setProperty("showRating", false)
   for i = 0, getProperty("unspawnNotes.length") - 1 do
-    if not getProperty("unspawnNotes[".. i .."].isSustainNote") or stringEndsWith(getProperty('notes.members['..id..'].animation.name'), 'holdend') then
+    if not getProperty("unspawnNotes[".. i .."].isSustainNote") or stringEndsWith(getProperty('notes.members['..i..'].animation.name'), 'holdend') then
       noteNum = noteNum + 1
     end
-    if getProperty("unspawnNotes[".. i .."].isSustainNote") then
+    if getProperty("unspawnNotes[".. i .."].isSustainNote") and not stringEndsWith(getProperty('unspawnNotes['..i..'].animation.name'), 'holdend') then
       sustainNum = sustainNum + 1
     end
   end
@@ -130,7 +132,12 @@ function onRecalculateRating()
 end
 
 function onUpdateScore()
-    local RatingPercent = ((300 * Sick + 200 * Good + 100 * Bad + 50 * Shit)/(300 * Total))
+	local RatingPercent
+	if Total == 0 then
+		RatingPercent = 1
+	else
+		RatingPercent = ((300 * Sick + 200 * Good + 100 * Bad + 50 * Shit)/(300 * Total))
+	end
     setRatingPercent(RatingPercent)
     if totalPlayed == 0 then setRatingName('?') return end
     if RatingPercent == 1 then
