@@ -4,7 +4,7 @@
  / / / /\__ \/ / / / / __ `__ \/ __ `/ __ \/ / __ `/  | | / / /
 / /_/ /___/ / /_/ /_/ / / / / / /_/ / / / / / /_/ /   | |/ / /
 \____//____/\____(_)_/ /_/ /_/\__,_/_/ /_/_/\__,_/    |___/_/.lua
-bro, i'm forgor that sustain holdEnd is still sustain
+yet, optimizing
 ]]--
 
 ---- var ----
@@ -19,7 +19,7 @@ local Shit = 0
 local Total = 0
 local score = 0
 local ScoreMul = 1
-local CURRENT_VERSION = "0.1.5"
+local CURRENT_VERSION = "0.1.6"
 local VERSION_URL = "https://raw.githubusercontent.com/vinh-not-real/Psych-Custom-Scoring/refs/heads/main/version-mania.txt"
 ---- function ----
 
@@ -31,7 +31,7 @@ end
 function checkVersion()
     addHaxeLibrary('Http', 'sys')
     runHaxeCode([[
-		import sys.Http
+		import sys.Http;
         var http = new Http("]] .. VERSION_URL .. [[");
         http.onData = function(data:String) {
             var onlineVersion = StringTools.trim(data.split("\n")[0]);
@@ -50,7 +50,7 @@ function checkVersion()
     ]])
 end
 
-function onUpdate(elapsed)
+function onStartCountdown()
     if getVar("hasNewVersion") == true then
         local onlineVer = getVar("onlineVersion") or "?"
         debugPrint("Script outdated! Current: " .. CURRENT_VERSION .. " | Latest: " .. onlineVer)
@@ -124,14 +124,10 @@ function goodNoteHit(id, noteData, noteType, isSustainNote)
       Total = Total + 1
     end
   end
+  setScore(score)
 end
 
 function onRecalculateRating()
-  setScore(score)
-  return Function_Stop
-end
-
-function onUpdateScore()
 	local RatingPercent
 	if Total == 0 then
 		RatingPercent = 1
@@ -154,6 +150,7 @@ function onUpdateScore()
       setRatingName('D')
     end
     updateScoreText()
+  return Function_Stop
 end
 
 function onKeyRelease(key)
